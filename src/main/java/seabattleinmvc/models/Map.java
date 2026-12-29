@@ -53,6 +53,23 @@ public class Map {
     }
 
     /**
+     * @return the board as rows of cells, where true means a ship deck
+     */
+    public boolean[][] getShipCells() {
+        boolean[][] cells = new boolean[SIZE][SIZE];
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                for (Ship ship : ships) {
+                    if (ship.occupies(row, col)) {
+                        cells[row][col] = true;
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    /**
      * @return true if there is at least one ship and all ships are sunk
      */
     public boolean isDefeated() {

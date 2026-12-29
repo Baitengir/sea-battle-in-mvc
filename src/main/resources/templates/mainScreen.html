@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>BBM-Sea Bottle!</title>
+    <style>
+        .board { border-collapse: collapse; }
+        .board td { width: 32px; height: 32px; padding: 0; border: 1px solid #7a9cc6; background: #dcebfa; }
+        .board td.ship { background: #2f4b6e; }
+    </style>
 </head>
 <body>
 <h1>Welcome to BBM game Sea Bottle!</h1>
+<p>Your fleet. Refresh the page for a new layout.</p>
+<table class="board">
+    <tr th:each="row : ${board}">
+        <td th:each="cell : ${row}" th:class="${cell} ? 'ship' : 'water'"></td>
+    </tr>
+</table>
 </body>
 </html>
