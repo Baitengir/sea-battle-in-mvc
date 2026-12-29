@@ -52,4 +52,19 @@ class MapTest {
         map.shoot(5, 5);
         assertTrue(map.isDefeated());
     }
+
+    @Test
+    void returnsShipCells() {
+        Map map = new Map();
+        map.placeShip(new Ship(1, 2, 2, false));
+
+        boolean[][] cells = map.getShipCells();
+
+        for (int row = 0; row < Map.SIZE; row++) {
+            for (int col = 0; col < Map.SIZE; col++) {
+                boolean expected = col == 2 && (row == 1 || row == 2);
+                assertTrue(cells[row][col] == expected);
+            }
+        }
+    }
 }
