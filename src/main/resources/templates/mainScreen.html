@@ -4,18 +4,36 @@
     <meta charset="UTF-8">
     <title>BBM-Sea Bottle!</title>
     <style>
-        .board { border-collapse: collapse; }
-        .board td { width: 32px; height: 32px; padding: 0; border: 1px solid #7a9cc6; background: #dcebfa; }
-        .board td.ship { background: #2f4b6e; }
+        .board { border-collapse: collapse; margin-bottom: 16px; }
+        .board td { padding: 0; border: 1px solid #7a9cc6; }
+        .board button { display: block; width: 32px; height: 32px; padding: 0; border: 0; font-size: 18px; color: #1d2f45; background: #dcebfa; }
+        .board button:enabled { cursor: pointer; }
+        .board button:enabled:hover { background: #b9d6f2; }
+        .board button.miss::after { content: "•"; }
+        .board button.hit { background: #f2b35e; }
+        .board button.sunk { color: #fff; background: #b23a3a; }
+        .board button.hit::after, .board button.sunk::after { content: "✕"; }
     </style>
 </head>
 <body>
 <h1>Welcome to BBM game Sea Bottle!</h1>
-<p>Your fleet. Refresh the page for a new layout.</p>
-<table class="board">
-    <tr th:each="row : ${board}">
-        <td th:each="cell : ${row}" th:class="${cell} ? 'ship' : 'water'"></td>
-    </tr>
-</table>
+<p th:if="${won}">You sank the whole fleet!</p>
+<p th:unless="${won}">Click a cell to shoot.</p>
+<form method="post" th:action="@{/shoot}">
+    <table class="board">
+        <tr th:each="row, rowStat : ${board}">
+            <td th:each="cell, colStat : ${row}">
+                <button type="submit"
+                        th:formaction="@{/shoot(row=${rowStat.index},col=${colStat.index})}"
+                        th:class="${#strings.toLowerCase(cell)}"
+                        th:disabled="${won or cell.name() != 'UNKNOWN'}"
+                        th:attr="aria-label=|Row ${rowStat.count}, column ${colStat.count}: ${#strings.toLowerCase(cell)}|"></button>
+            </td>
+        </tr>
+    </table>
+</form>
+<form method="post" th:action="@{/new-game}">
+    <button type="submit">New game</button>
+</form>
 </body>
 </html>

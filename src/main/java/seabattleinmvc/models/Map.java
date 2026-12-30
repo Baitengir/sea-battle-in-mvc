@@ -70,10 +70,35 @@ public class Map {
     }
 
     /**
+     * @return the board as the shooter sees it: ships stay hidden until they are hit
+     */
+    public CellState[][] getVisibleCells() {
+        CellState[][] cells = new CellState[SIZE][SIZE];
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                cells[row][col] = visibleStateAt(row, col);
+            }
+        }
+        return cells;
+    }
+
+    /**
      * @return true if there is at least one ship and all ships are sunk
      */
     public boolean isDefeated() {
         return !ships.isEmpty() && ships.stream().allMatch(Ship::isSunk);
+    }
+
+    private CellState visibleStateAt(int row, int col) {
+        if (!shots[row][col]) {
+            return CellState.UNKNOWN;
+        }
+        for (Ship ship : ships) {
+            if (ship.occupies(row, col)) {
+                return ship.isSunk() ? CellState.SUNK : CellState.HIT;
+            }
+        }
+        return CellState.MISS;
     }
 
     private boolean hasShipNear(int row, int col) {

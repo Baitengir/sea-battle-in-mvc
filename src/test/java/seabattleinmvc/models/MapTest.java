@@ -67,4 +67,21 @@ class MapTest {
             }
         }
     }
+
+    @Test
+    void visibleCellsHideShipsUntilTheyAreHit() {
+        Map map = new Map();
+        map.placeShip(new Ship(0, 0, 2, true));
+        assertEquals(CellState.UNKNOWN, map.getVisibleCells()[0][0]);
+
+        map.shoot(5, 5);
+        map.shoot(0, 0);
+        assertEquals(CellState.MISS, map.getVisibleCells()[5][5]);
+        assertEquals(CellState.HIT, map.getVisibleCells()[0][0]);
+        assertEquals(CellState.UNKNOWN, map.getVisibleCells()[0][1]);
+
+        map.shoot(0, 1);
+        assertEquals(CellState.SUNK, map.getVisibleCells()[0][0]);
+        assertEquals(CellState.SUNK, map.getVisibleCells()[0][1]);
+    }
 }
