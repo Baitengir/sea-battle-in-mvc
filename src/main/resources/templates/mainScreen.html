@@ -4,34 +4,50 @@
     <meta charset="UTF-8">
     <title>BBM-Sea Bottle!</title>
     <style>
-        .board { border-collapse: collapse; margin-bottom: 16px; }
-        .board td { padding: 0; border: 1px solid #7a9cc6; }
-        .board button { display: block; width: 32px; height: 32px; padding: 0; border: 0; font-size: 18px; color: #1d2f45; background: #dcebfa; }
+        .boards { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 16px; }
+        .board { border-collapse: collapse; }
+        .board td { width: 32px; height: 32px; padding: 0; border: 1px solid #7a9cc6; text-align: center; font-size: 18px; color: #1d2f45; background: #dcebfa; }
+        .board button { display: block; width: 32px; height: 32px; padding: 0; border: 0; font: inherit; color: inherit; background: #dcebfa; }
         .board button:enabled { cursor: pointer; }
         .board button:enabled:hover { background: #b9d6f2; }
-        .board button.miss::after { content: "•"; }
-        .board button.hit { background: #f2b35e; }
-        .board button.sunk { color: #fff; background: #b23a3a; }
-        .board button.hit::after, .board button.sunk::after { content: "✕"; }
+        .board .ship { background: #2f4b6e; }
+        .board .hit { background: #f2b35e; }
+        .board .sunk { color: #fff; background: #b23a3a; }
+        .board .miss::after { content: "•"; }
+        .board .hit::after, .board .sunk::after { content: "✕"; }
     </style>
 </head>
 <body>
 <h1>Welcome to BBM game Sea Bottle!</h1>
 <p th:if="${won}">You sank the whole fleet!</p>
-<p th:unless="${won}">Click a cell to shoot.</p>
-<form method="post" th:action="@{/shoot}">
-    <table class="board">
-        <tr th:each="row, rowStat : ${board}">
-            <td th:each="cell, colStat : ${row}">
-                <button type="submit"
-                        th:formaction="@{/shoot(row=${rowStat.index},col=${colStat.index})}"
-                        th:class="${#strings.toLowerCase(cell)}"
-                        th:disabled="${won or cell.name() != 'UNKNOWN'}"
-                        th:attr="aria-label=|Row ${rowStat.count}, column ${colStat.count}: ${#strings.toLowerCase(cell)}|"></button>
-            </td>
-        </tr>
-    </table>
-</form>
+<p th:if="${lost}">The computer sank your fleet!</p>
+<p th:unless="${won or lost}">Click a cell on the enemy board to shoot. A hit gives you another shot.</p>
+<div class="boards">
+    <form method="post" th:action="@{/shoot}">
+        <h2>Enemy fleet</h2>
+        <table class="board">
+            <tr th:each="row, rowStat : ${enemyCells}">
+                <td th:each="cell, colStat : ${row}">
+                    <button type="submit"
+                            th:formaction="@{/shoot(row=${rowStat.index},col=${colStat.index})}"
+                            th:class="${#strings.toLowerCase(cell)}"
+                            th:disabled="${won or lost or cell.name() != 'UNKNOWN'}"
+                            th:attr="aria-label=|Row ${rowStat.count}, column ${colStat.count}: ${#strings.toLowerCase(cell)}|"></button>
+                </td>
+            </tr>
+        </table>
+    </form>
+    <section>
+        <h2>Your fleet</h2>
+        <table class="board">
+            <tr th:each="row, rowStat : ${ownCells}">
+                <td th:each="cell, colStat : ${row}"
+                    th:with="ship=${ownShips[rowStat.index][colStat.index]}"
+                    th:class="|own ${cell.name() != 'UNKNOWN' ? #strings.toLowerCase(cell) : (ship ? 'ship' : 'water')}|"></td>
+            </tr>
+        </table>
+    </section>
+</div>
 <form method="post" th:action="@{/new-game}">
     <button type="submit">New game</button>
 </form>
