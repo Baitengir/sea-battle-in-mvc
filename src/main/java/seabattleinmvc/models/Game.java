@@ -1,7 +1,5 @@
 package seabattleinmvc.models;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -10,12 +8,12 @@ import java.util.Random;
 public class Game {
     private final Map playerMap;
     private final Map computerMap;
-    private final Random random;
+    private final TargetPicker targetPicker;
 
     public Game(Map playerMap, Map computerMap, Random random) {
         this.playerMap = playerMap;
         this.computerMap = computerMap;
-        this.random = random;
+        this.targetPicker = new TargetPicker(random);
     }
 
     /**
@@ -50,21 +48,8 @@ public class Game {
     private void computerTurn() {
         ShotResult result;
         do {
-            int[] target = randomTarget();
+            int[] target = targetPicker.pick(playerMap.getVisibleCells());
             result = playerMap.shoot(target[0], target[1]);
         } while (result != ShotResult.MISS && !isLost());
-    }
-
-    private int[] randomTarget() {
-        CellState[][] cells = playerMap.getVisibleCells();
-        List<int[]> targets = new ArrayList<>();
-        for (int row = 0; row < Map.SIZE; row++) {
-            for (int col = 0; col < Map.SIZE; col++) {
-                if (cells[row][col] == CellState.UNKNOWN) {
-                    targets.add(new int[]{row, col});
-                }
-            }
-        }
-        return targets.get(random.nextInt(targets.size()));
     }
 }
