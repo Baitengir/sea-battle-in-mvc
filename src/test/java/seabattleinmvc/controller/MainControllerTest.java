@@ -5,7 +5,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import seabattleinmvc.models.Game;
 import seabattleinmvc.models.Map;
+import seabattleinmvc.models.Ship;
+
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -43,21 +47,49 @@ class MainControllerTest {
     }
 
     @Test
+    void ownBoardShowsTheWholeFleet() throws Exception {
+        String page = openPage();
+
+        assertEquals(20, count(page, "class=\"own ship\""));
+        assertEquals(CELLS - 20, count(page, "class=\"own water\""));
+    }
+
+    @Test
     void sinkingTheFleetWinsAndNewGameStartsOver() throws Exception {
-        for (int row = 0; row < Map.SIZE; row++) {
-            for (int col = 0; col < Map.SIZE; col++) {
-                shoot(row, col);
-            }
-        }
+        startGame(mapWithShip(5, 5), mapWithShip(0, 0));
+        shoot(0, 0);
 
         String wonPage = openPage();
         assertTrue(wonPage.contains(WIN_MESSAGE));
-        assertEquals(20, count(wonPage, "class=\"sunk\""));
-        assertEquals(CELLS - 20, count(wonPage, "class=\"miss\""));
+        assertEquals(1, count(wonPage, "class=\"sunk\""));
+        assertEquals(CELLS, count(wonPage, "disabled=\"disabled\""));
 
         mockMvc.perform(post("/new-game").session(session)).andExpect(redirectedUrl("/"));
 
         assertEquals(CELLS, count(openPage(), "class=\"unknown\""));
+    }
+
+    @Test
+    void losingTheFleetEndsTheGame() throws Exception {
+        Map playerMap = mapWithShip(5, 5);
+        startGame(playerMap, mapWithShip(0, 0));
+        playerMap.shoot(5, 5);
+
+        String lostPage = openPage();
+
+        assertTrue(lostPage.contains("The computer sank your fleet!"));
+        assertEquals(1, count(lostPage, "class=\"own sunk\""));
+        assertEquals(CELLS, count(lostPage, "disabled=\"disabled\""));
+    }
+
+    private void startGame(Map playerMap, Map computerMap) {
+        session.setAttribute(MainController.GAME, new Game(playerMap, computerMap, new Random(1)));
+    }
+
+    private Map mapWithShip(int row, int col) {
+        Map map = new Map();
+        map.placeShip(new Ship(row, col, 1, true));
+        return map;
     }
 
     private String openPage() throws Exception {
